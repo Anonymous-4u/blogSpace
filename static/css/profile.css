@@ -1,0 +1,677 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+#message-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+}
+
+.flash-message {
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    animation: slideDown 0.3s ease;
+}
+
+.flash-message.success {
+    background: #22c55e;
+    color: white;
+}
+
+.flash-message.error {
+    background: #ef4444;
+    color: white;
+}
+
+@keyframes slideDown {
+    from { transform: translate(-50%, -100%); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+
+.media {
+    position: relative;
+    min-height: 50px;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #111827 0%, #c2410c 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.profile-container {
+    max-width: 1200px;
+    margin: 40px auto 0 auto;
+    position: relative;
+}
+
+/* Profile Header Card */
+.profile-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 48px;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.profile-image {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    object-fit: cover;
+    margin-bottom: 24px;
+    transition: transform 0.2s ease;
+}
+
+.profile-image:hover {
+    transform: scale(1.05);
+}
+
+.profile-info h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+
+.profile-username {
+    color: #64748b;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.profile-email {
+    color: #475569;
+    font-size: 1rem;
+    margin-bottom: 24px;
+    padding: 8px 16px;
+    background: #f1f5f9;
+    border-radius: 20px;
+    display: inline-block;
+    border: 1px solid #e2e8f0;
+}
+
+.profile-bio {
+    color: #374151;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto 32px;
+    padding: 24px;
+    background: #f8fafc;
+    border-radius: 16px;
+    border-left: 4px solid #dc2626;
+    border-right: 4px solid #dc2626;
+}
+
+.profile-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin: 32px 0;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 20px 24px;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    min-width: 120px;
+    transition: all 0.2s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    color: #64748b;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 32px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid transparent;
+}
+
+.btn-primary {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+.btn-secondary:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* Posts Section */
+.posts-section {
+    background: #FFFDF6;
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 48px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: -0.02em;
+}
+
+.posts-count {
+    background: #dc2626;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Posts Grid */
+.posts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+.post-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.09);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    overflow: hidden;
+    position: relative;
+}
+
+.post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    border-color: #4facfe;
+}
+
+.post-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Category badge - Fixed positioning */
+.category-badge {
+    background: linear-gradient(45deg, #ff6b6b, #ffa500);
+    color: white;
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.post-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+}
+
+.post-card:hover .post-actions {
+    opacity: 1;
+}
+
+.action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.edit-icon {
+    background: #3b82f6;
+}
+
+.edit-icon:hover {
+    transform: scale(1.1);
+}
+
+.delete-icon {
+    background: #ef4444;
+}
+
+.delete-icon:hover {
+    transform: scale(1.1);
+}
+
+.post-content {
+    padding: 1.5rem;
+    position: relative;
+}
+
+.post-title {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.4rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.post-description {
+    color: #666;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.post-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+    color: #94a3b8;
+}
+
+.post-date,
+.reading-time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #050505b1;
+    font-weight: 500;
+}
+
+.author {
+    color: #050505b1;
+    font-weight: 500;
+}
+
+/* No Posts State */
+.no-posts {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.no-posts-icon {
+    font-size: 4rem;
+    color: #cbd5e1;
+    margin-bottom: 24px;
+}
+
+.no-posts h3 {
+    font-size: 1.5rem;
+    color: #64748b;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.no-posts p {
+    color: #94a3b8;
+    font-size: 1rem;
+    line-height: 1.5;
+    max-width: 400px;
+    margin: 0 auto 24px;
+}
+
+.create-post-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #dc2626;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.create-post-btn:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+    .posts-grid {
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px;
+    }
+
+    .profile-container {
+        margin-top: 24px; /* Consistent mobile top margin */
+    }
+
+    .profile-header,
+    .posts-section {
+        padding: 32px 24px;
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+    }
+
+    .profile-info h1 {
+        font-size: 2rem;
+    }
+
+    .profile-stats {
+        gap: 16px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+
+    /* Mobile post card adjustments */
+    .post-image {
+        height: 200px;
+    }
+
+    /* Category badge - smaller on mobile, better positioning */
+    .category-badge {
+        padding: 0.3rem 0.7rem;
+        font-size: 0.75rem;
+        top: 10px;
+        left: 10px;
+    }
+
+    /* Post actions - show on mobile but in content area */
+    .post-actions {
+        opacity: 1;
+        position: static;
+        justify-content: flex-end;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    /* Adjust post meta for mobile */
+    .post-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    .profile-container {
+        margin-top: 80px; /* Good gap for small mobile screens */
+    }
+
+    .profile-header,
+    .posts-section {
+        padding: 20px 16px;
+    }
+
+    .profile-image {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-info h1 {
+        font-size: 1.75rem;
+    }
+
+    .profile-stats {
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .stat-item {
+        width: 100%;
+        max-width: 200px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .action-btn {
+        width: 100%;
+        max-width: 240px;
+        justify-content: center;
+    }
+
+    .post-image {
+        height: 180px;
+    }
+
+    .post-title {
+        font-size: 1.2rem;
+    }
+
+    .post-description {
+        font-size: 0.9rem;
+    }
+
+    /* Category badge - even smaller on very small screens */
+    .category-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.6rem;
+        top: 17px;
+        left: 16px;
+    }
+
+    /* Reduced spacing for mobile actions */
+    .post-actions {
+        margin: 6px 10px 0 0;
+        padding-top: 10px;
+    }
+
+    .media {
+        position: relative;
+        min-height: 10px;
+    }
+}
+
+/* Clean scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+/* Modal background */
+.modal {
+display: none; 
+position: fixed;
+z-index: 3000;
+left: 0; top: 0;
+width: 100%; height: 100%;
+background: rgba(0,0,0,0.6);
+justify-content: center;
+align-items: center;
+animation: fadeIn 0.3s ease;
+}
+
+/* Modal box */
+.modal-content {
+background: #fff;
+padding: 24px;
+border-radius: 16px;
+max-width: 400px;
+width: 90%;
+text-align: center;
+box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+animation: scaleUp 0.3s ease;
+}
+
+.modal-content h2 {
+font-size: 1.4rem;
+margin-bottom: 10px;
+color: #1e293b;
+}
+
+.modal-content p {
+color: #64748b;
+margin-bottom: 20px;
+font-size: 0.95rem;
+}
+
+/* Buttons */
+.modal-actions {
+display: flex;
+justify-content: center;
+gap: 12px;
+}
+
+.btn {
+padding: 10px 20px;
+border-radius: 10px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s ease;
+border: none;
+}
+
+.btn.cancel {
+background: #e5e7eb;
+color: #374151;
+}
+
+.btn.cancel:hover {
+background: #d1d5db;
+}
+
+.btn.delete {
+background: #ef4444;
+color: white;
+}
+
+.btn.delete:hover {
+background: #dc2626;
+}
+
+/* Animations */
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+@keyframes scaleUp {
+from { transform: scale(0.9); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}

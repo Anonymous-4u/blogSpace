@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <!-- Head me add kar de -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'css/header.css' %}" />
+</head>
+<body>
+    <div class="nav-container">
+        <div class="nav-buttons">
+          <a href="{% url 'home' %}" class="nav-btn" data-page="home">
+            <i class="fas fa-home me-1"></i>Home
+          </a>
+          <a href="{% url 'profile' %}" class="nav-btn" data-page="profile">
+            <i class="fas fa-user me-1"></i>Profile
+          </a>
+          <a href="{% url 'create_post' %}" class="nav-btn create-post" data-page="createpost">
+            <i class="fas fa-plus me-1"></i>Create Post
+          </a>
+          <a href="{% url 'logout' %}" class="nav-btn logout" id="logoutLink" data-page="logout">
+            <i class="fas fa-sign-out-alt me-1"></i>Logout
+          </a>
+        </div>
+        
+      </div>
+      <div id="logoutModal" class="modal">
+        <div class="modal-content">
+          <h3>Are you sure you want to logout?</h3>
+          <div class="actions">
+            <button id="confirmLogout">Yes, Logout</button>
+            <button id="cancelLogout">Cancel</button>
+          </div>
+        </div>
+      </div>
+      
+      <script>
+          // Handle navigation button clicks and active states
+          document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const currentPath = window.location.pathname;
+            
+            // Set active state based on current URL
+            navButtons.forEach(button => {
+                const href = button.getAttribute('href');
+                if (currentPath === href || (currentPath === '/' && href.includes('home'))) {
+                    if (!button.classList.contains('logout')) {
+                        button.classList.add('active');
+                    }
+                }
+            });
+                           
+            navButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // Don't change active state for logout button
+                    if (this.classList.contains('logout')) {
+                        // Handle logout logic here
+                        console.log('Logout clicked');
+                        return; // Let the default navigation happen
+                    }
+                    
+                    // For other buttons, prevent default temporarily to update active state
+                    e.preventDefault();
+                                           
+                    // Remove active class from all buttons except logout
+                    navButtons.forEach(btn => {
+                        if (!btn.classList.contains('logout')) {
+                            btn.classList.remove('active');
+                        }
+                    });
+                                           
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Navigate after a brief delay to show the active state
+                    setTimeout(() => {
+                        window.location.href = this.getAttribute('href');
+                    }, 150);
+                });
+            });
+        });
+
+        const logoutLink = document.getElementById("logoutLink");
+
+logoutLink.addEventListener("click", function (e) {
+    e.preventDefault();
+
+    Swal.fire({
+        title: "Are you sure?",
+        text: "You will be logged out from your account.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#e74c3c",
+        cancelButtonColor: "#3498db",
+        confirmButtonText: "Yes, Logout",
+        cancelButtonText: "Cancel",
+        customClass: {
+            popup: 'small-swal-popup',
+            title: 'small-swal-title',
+            confirmButton: 'small-swal-btn',
+            cancelButton: 'small-swal-btn'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(logoutLink.href, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: "Logged out!",
+                        text: data.message,
+                        icon: "success",
+                        timer: 2000,
+                        showConfirmButton: false,
+                        customClass: {
+                            popup: 'small-swal-popup',
+                            title: 'small-swal-title'
+                        }
+                    }).then(() => {
+                        window.location.href = data.redirect;
+                    });
+                } else {
+                    Swal.fire({
+                        title: "Error",
+                        text: "Logout failed.",
+                        icon: "error",
+                        customClass: {
+                            popup: 'small-swal-popup',
+                            title: 'small-swal-title'
+                        }
+                    });
+                }
+            });
+        }
+    });
+});
+</script>
+</body>
+</html>

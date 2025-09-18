@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogSpace - Sign In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+    <!-- Popup Overlay -->
+    <div class="popup-overlay" id="popup-overlay">
+        <div class="popup" id="popup">
+            <button class="close-popup" onclick="hidePopup()">&times;</button>
+            <div class="popup-icon" id="popup-icon">✓</div>
+            <h3 id="popup-title">Success</h3>
+            <p id="popup-message">Operation completed successfully</p>
+        </div>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>BlogSpace</h1>
+            <p>Share your stories with the world</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-tabs">
+                <button class="tab-button active" onclick="showForm('login')">Sign In</button>
+                <button class="tab-button" onclick="showForm('signup')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="login-form" method="post" action="{% url 'login' %}" onsubmit="handleLogin(event)">
+                {% csrf_token %}
+            
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group" style="position: relative;">
+                    <label for="login-password">Password</label>
+                    <div class="password-wrapper" style="position: relative;">
+                      <input type="password" id="login-password" name="password" 
+                             placeholder="Enter your password" required 
+                             style="padding-right: 40px;">
+                      <span class="toggle-password" 
+                            onclick="togglePassword('login-password', this)" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666;">
+                        <i class="fas fa-eye"></i>
+                      </span>
+                    </div>
+                  </div>
+                  
+                
+                <div class="button-container">
+                    <button type="submit" class="submit-btn" id="login-btn">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Sign In</span>
+                    </button>
+                </div>
+
+                <div class="forgot-password-link">
+                    <a href="#" onclick="showForgotPassword()">Forgot your password?</a>
+                </div>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form class="auth-form forgot-form" id="forgot-form" method="post" action="{% url 'password_reset' %}" onsubmit="handleForgotPassword(event)">
+                {% csrf_token %}
+                
+                <h3 style="text-align: center; margin-bottom: 20px;">Reset Password</h3>
+                
+                <div class="form-group">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" name="email" placeholder="Enter your email address" required>
+                    <small class="field-help">We'll send you a link to reset your password</small>
+                </div>
+                
+                <div class="button-container">
+                    <button type="submit" class="submit-btn" id="reset-btn">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Send Reset Link</span>
+                    </button>
+                </div>
+                                
+                <div class="back-to-login">
+                    <button type="button" onclick="showForm('login')">← Back to Sign In</button>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form class="auth-form" id="signup-form" method="post" enctype="multipart/form-data" action="{% url 'register' %}" onsubmit="handleSignup(event)">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="signup-username">Username <span class="required">*</span></label>
+                    <input type="text" id="signup-username" name="username" placeholder="Choose a unique username" required>
+                    <small class="field-help">This will be your unique identifier on BlogSpace</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half-width">
+                        <label for="signup-fname">First Name <span class="required">*</span></label>
+                        <input type="text" id="signup-fname" name="first_name" placeholder="First name" required>
+                    </div>
+                    
+                    <div class="form-group half-width">
+                        <label for="signup-lname">Last Name</label>
+                        <input type="text" id="signup-lname" name="last_name" placeholder="Last name">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-email">Email <span class="required">*</span></label>
+                    <input type="email" id="signup-email" name="email" placeholder="Enter your email" required>
+                    <small class="field-help">We'll use this for authentication and notifications</small>
+                </div>
+                
+                <div class="form-group" style="position: relative;">
+                    <label for="signup-password">Password <span class="required">*</span></label>
+                    <input type="password" id="signup-password" name="password1" 
+                           placeholder="Create a strong password" required 
+                           oninput="checkPasswordStrength(this.value)"
+>
+                    <span class="toggle-password" onclick="togglePassword('signup-password', this)">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                    <div class="password-strength" id="password-strength">
+                        <div class="strength-bar" id="strength-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="position: relative;">
+                    <label for="confirm-password">Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="confirm-password" name="password2" 
+                           placeholder="Confirm your password" required
+                           style="padding-right: 40px;">
+                    <span class="toggle-password" onclick="togglePassword('confirm-password', this)">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="profile-pic">Profile Picture</label>
+                    <input type="file" id="profile-pic" name="profile_pic" accept="image/*" class="file-input">
+                    <small class="field-help">Optional - Choose a profile picture (JPG, PNG, GIF)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" placeholder="Tell us a little about yourself..." rows="3" maxlength="250"></textarea>
+                    <small class="field-help">Optional - Share something interesting about yourself (max 250 characters)</small>
+                </div>
+                
+                <div class="button-container">
+                    <button type="submit" class="submit-btn" id="signup-btn">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Create Account</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

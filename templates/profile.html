@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogSpace - {{ user.get_full_name }}</title>
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+</head>
+<body>
+    {% include "header.html" %}
+    {% if messages %}
+    <div id="message-container">
+        {% for message in messages %}
+            <div class="flash-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            {% if user.profile.profile %}
+                <img src="{{ user.profile.profile.url }}" alt="{{ user.get_full_name }}" class="profile-image">
+            {% else %}
+                <img src="{% static 'user_pics/default.jpg' %}" alt="{{ user.get_full_name }}" class="profile-image">
+            {% endif %}
+            
+            <div class="profile-info">
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                <div class="profile-username">@{{ user.username }}</div>
+                <div class="profile-email">💌 {{ user.email }}</div>
+                
+                {% if user.profile.bio %}
+                    <div class="profile-bio">{{ user.profile.bio }}</div>
+                {% endif %}
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ posts.count }}</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ total_reading_time }}</span>
+                        <span class="stat-label">Min Read</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ user.date_joined.year }}</span>
+                        <span class="stat-label">Joined</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{% url 'edit_profile' %}" class="action-btn btn-primary">
+                        ✏️ Edit Profile
+                    </a>
+                    <a href="{% url 'create_post' %}" class="action-btn btn-secondary">
+                        ➕ New Post
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts Section -->
+        <div class="posts-section">
+            <div class="section-header">
+                <h2 class="section-title">My Posts</h2>
+                <div class="posts-count">{{ posts.count }} Post{{ posts.count|pluralize }}</div>
+            </div>
+
+            {% if posts %}
+                <div class="posts-grid">
+                    {% for post in posts %}
+                        <article class="post-card">
+                            <div class="media">
+                                {% if post.image %}
+                                    <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-image">
+                                {% endif %}
+                                
+                                <!-- Category badge positioned over image -->
+                                <span class="category-badge">{{ post.category }}</span>
+                            </div>
+                            
+                            <div class="post-actions">
+                                <a href="{% url 'edit_post' post.id %}" class="action-icon edit-icon" title="Edit Post">
+                                    ✏️
+                                </a>
+                                <a href="{% url 'delete_post' post.id %}" class="action-icon delete-icon" title="Delete Post">
+                                    🗑️
+                                </a>
+                            </div>
+                            
+                            <div class="post-content">
+                                <h3 class="post-title">{{ post.title }}</h3>
+                                <p class="post-description">{{ post.intro|default:post.short_description }}</p>
+                                <div class="post-meta">
+                                    <div class="author">By {{ post.author.get_full_name|default:post.author.username }}</div>
+                                    <div class="post-date">📅 {{ post.posted_at|date:"M d, Y" }}</div>
+                                    <div class="reading-time">🕒 {{ post.reading_time }} min read</div>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-posts">
+                    <div class="no-posts-icon">📝</div>
+                    <h3>No Posts Yet</h3>
+                    <p>You haven't published any posts yet. Start sharing your thoughts and experiences with the world!</p>
+                    <a href="{% url 'create_post' %}" class="create-post-btn">
+                        ✏️ Create Your First Post
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+     {% for post in posts  %}       
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+            <h2>Are you sure?</h2>
+            <p>This action cannot be undone. Do you really want to delete this post?</p>
+            <div class="modal-actions">
+                <button id="cancelDelete" class="btn cancel">Cancel</button>
+                <a id="confirmDelete" href="{% url 'delete_post' post.id %}" class="btn delete">Delete</a>
+            </div>
+            </div>
+        </div>
+     {% endfor %}
+
+  
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const messages = document.querySelectorAll(".flash-message");
+            messages.forEach((msg) => {
+                setTimeout(() => {
+                    msg.style.transition = "opacity 0.5s ease";
+                    msg.style.opacity = "0";
+                    setTimeout(() => msg.remove(), 500);
+                }, 3000); // 2 sec
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const modal = document.getElementById("deleteModal");
+            const cancelBtn = document.getElementById("cancelDelete");
+            const confirmBtn = document.getElementById("confirmDelete");
+        
+            // All delete buttons
+            document.querySelectorAll(".delete-icon").forEach(btn => {
+                btn.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    const url = this.getAttribute("href");
+                    confirmBtn.setAttribute("href", url);
+                    modal.style.display = "flex";
+                });
+            });
+        
+            // Cancel button
+            cancelBtn.addEventListener("click", () => {
+                modal.style.display = "none";
+            });
+        
+            // Close modal when clicking outside content
+            window.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    modal.style.display = "none";
+                }
+            });
+        });
+        
+        
+        // Minimal, clean interactions only
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlogSpace - {{posts.title}}</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/postdetail.css' %}" />
+  </head>
+  <body {% if user.is_authenticated %} class="logged-in" {% endif %}>
+    <!-- Header Space - Conditional based on user login -->
+    {% if user.is_authenticated %}
+    {% include "header.html" %}
+    {% else %}
+    <!-- Empty space when user is not logged in -->
+    <div class="header-placeholder"></div>
+    {% endif %}
+
+    <div class="container">
+      <div class="main-container">
+        <!-- Post Header -->
+        <div class="header">
+          <h1>{{ posts.title }}</h1>
+
+          <!-- Post Meta -->
+          <div class="post-meta">
+            <div class="d-flex align-items-center">
+              <img
+                src="{{ posts.author.profile.profile.url }}"
+                alt="Author"
+                class="rounded-circle me-3 author-img"
+                width="60"
+                height="60"
+              />
+              <div class="text-start">
+                <h5 class="mb-1">
+                  {% if posts.author.first_name %} {{ posts.author.first_name }}
+                  ({{ posts.author.username }}) {% else %} {{
+                  posts.author.username}} {% endif %}
+                </h5>
+                <small>
+                  <i class="far fa-calendar me-2"></i>{{ posts.posted_at | date:"M d, Y h:i A"}}
+                  <i class="far fa-clock ms-3 me-1"></i>{{ posts.reading_time }}min read
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post Content -->
+        <div class="post-content">
+          <!-- Back Button -->
+          <div class="mb-4">
+            <a href="{% url 'home' %}" class="btn btn-outline-primary">
+              <i class="fas fa-arrow-left me-2"></i>Back to Blog
+            </a>
+          </div>
+
+          <!-- Featured Image -->
+          {% if posts.image %}
+          <img
+            src="{{ posts.image.url }}"
+            alt="Featured Image"
+            class="img-fluid featured-img w-100"
+          />
+          {% endif %}
+
+          <!-- Introduction Section -->
+          {% if posts.intro %}
+          <div class="intro-section">
+            <div class="section-header">
+              <i class="fas fa-play-circle section-icon intro-icon"></i>
+              <h4 class="section-title">Introduction</h4>
+            </div>
+            <p class="intro-content">
+              {{ posts.intro }}
+            </p>
+          </div>
+          {% endif %}
+
+          <!-- Main Content -->
+          <div class="blog-content">
+            {{ posts.description|safe }}
+          </div>        
+
+          <!-- Important Section -->
+          {% if posts.important %}
+          <div class="alert alert-info important-section">
+            <h5><i class="fas fa-info-circle me-2 section-icon-inline"></i>Important</h5>
+            <ul class="mb-0">
+              <li>{{posts.important}}</li>
+            </ul>
+          </div>
+          {% endif %}
+    
+          <!-- Recommendation Section -->
+          {% if posts.recommendation %}
+          <div class="alert alert-success recommendation-section">
+            <h5><i class="fas fa-star me-2 section-icon-inline"></i>Recommended</h5>
+            <ul class="mb-0">
+              <li>{{ posts.recommendation }}</li>
+            </ul>
+          </div>
+          {% endif %}
+
+          <!-- Conclusion Section -->
+          {% if posts.conclusion %}
+          <div class="conclusion-section">
+            <div class="section-header">
+              <i class="fas fa-flag-checkered section-icon conclusion-icon"></i>
+              <h4 class="section-title">Conclusion</h4>
+            </div>
+            <p class="conclusion-content">
+              {{ posts.conclusion }}
+            </p>
+          </div>
+          {% endif %}
+
+          <!-- Author Info -->
+          <div class="author-info">
+            <div class="d-flex align-items-center">
+              <img
+                src="{{ posts.author.profile.profile.url }}"
+                alt="{{ posts.author.username }}"
+                class="rounded-circle me-3"
+                width="80"
+                height="80"
+              />
+              <div>
+                <h5 class="mb-1">{{ posts.author.get_full_name }}</h5>
+                <p class="text-muted mb-2"> {{ posts.author.profile.bio }}</p>
+                <div>
+                  <a href="#" class="btn btn-outline-primary btn-sm me-2">
+                    <i class="fab fa-twitter me-1"></i> Follow
+                  </a>
+                  <a href="#" class="btn btn-outline-primary btn-sm">
+                    <i class="fab fa-linkedin me-1"></i> Connect
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post Navigation -->
+          <div class="d-flex justify-content-between mt-5 post-navigation">
+            {% if previous %}
+            <a href="{% url 'postdetail' pk=previous.id %}" class="btn btn-outline-primary navigation-btn">
+              <i class="fas fa-arrow-left me-2"></i>Previous Post
+            </a>
+            {% else %}
+            <div></div>
+            {% endif %}
+
+            {% if next %}
+            <a href="{% url 'postdetail' pk=next.id %}" class="btn btn-outline-primary navigation-btn">
+              Next Post
+              <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    {% include "footer.html" %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

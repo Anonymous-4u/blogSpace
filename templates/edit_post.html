@@ -1,0 +1,966 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Post - {{ post.title }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #111827 0%, #c2410c 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: #FFFDF6;
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .header {
+            background-color: #3c3c3c;
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .form-container {
+            padding: 2rem;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.09);
+            margin-bottom: 2rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-section:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 0.2rem rgba(79, 172, 254, 0.25);
+            background-color: white;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .rich-text-area {
+            min-height: 200px;
+        }
+
+        .current-image {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .image-section {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            background: linear-gradient(45deg, rgba(79, 172, 254, 0.05), rgba(255, 107, 107, 0.05));
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: #ff6b6b;
+            background: linear-gradient(45deg, rgba(79, 172, 254, 0.1), rgba(255, 107, 107, 0.1));
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-content {
+            color: #666;
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+            color: #4facfe;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border: none;
+            border-radius: 25px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057);
+            border: none;
+            border-radius: 25px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, #495057, #343a40);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #ffc107, #ff8c00);
+            border: none;
+            border-radius: 25px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, #ff8c00, #ffa500);
+        }
+
+        .form-buttons {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 2px solid #e0e0e0;
+            margin-top: 2rem;
+        }
+
+        .form-buttons .btn {
+            margin: 0 0.5rem;
+        }
+
+        .category-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .preview-section {
+            background: #f8f9fa;
+            border-left: 4px solid #4facfe;
+            padding: 1rem;
+            border-radius: 0 10px 10px 0;
+            margin-top: 1rem;
+        }
+
+        .post-info {
+            background: linear-gradient(45deg, #e3f2fd, #f3e5f5);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #2196f3;
+        }
+
+        .post-info h6 {
+            margin: 0 0 0.5rem 0;
+            color: #1976d2;
+            font-weight: 600;
+        }
+
+        .post-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .remove-image-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+        }
+
+        .remove-image-btn:hover {
+            background: #c82333;
+        }
+
+        /* Custom Modal Styles */
+        .custom-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .custom-modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            margin: 0 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.7);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .custom-modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #111827 0%, #c2410c 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .modal-header .modal-icon {
+            font-size: 3rem;
+            display: block;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.4rem;
+            position: inherit;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .modal-body p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            border: none;
+            border-radius: 25px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .modal-btn-cancel {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        /* Loading Spinner */
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #ffffff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Success Modal */
+        .success-modal .modal-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .success-modal .modal-icon {
+            color: #ffffff;
+
+        }
+        /* Error Modal */
+        .error-modal .modal-header {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .error-modal .modal-icon {
+            color: #ffffff;
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 1rem;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+            
+            .form-buttons .btn {
+                width: 100%;
+                margin: 0.25rem 0;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+            }
+
+            .modal-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container fade-in">
+            <div class="header">
+                <h1><i class="fas fa-edit"></i> Edit Post</h1>
+                <p>Update and refine your published content</p>
+            </div>
+            
+            <div class="form-container">
+                <!-- Post Information -->
+                <div class="post-info">
+                    <h6><i class="fas fa-info-circle"></i> Post Information</h6>
+                    <p><strong>Created:</strong> {{ post.created_at|date:"M d, Y \a\t g:i A" }}</p>
+                    <p><strong>Last Updated:</strong> {{ post.updated_at|date:"M d, Y \a\t g:i A" }}</p>
+                    <p><strong>Author:</strong> {% if post.author.first_name %}{{ post.author.first_name }} {{ post.author.last_name }}{% else %}{{ post.author.username }}{% endif %}</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="editPostForm">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            Basic Information
+                        </h3>
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">
+                                        Title <span class="required">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           value="{{ post.title }}"
+                                           placeholder="Enter an engaging title for your post" required maxlength="250">
+                                    <div class="help-text">Maximum 250 characters</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="category" class="form-label">
+                                        Category
+                                    </label>
+                                    <select class="form-select category-select" id="category" name="category">
+                                        <option value="Django" {% if post.category == "Django" %}selected{% endif %}>Django</option>
+                                        <option value="Python" {% if post.category == "Python" %}selected{% endif %}>Python</option>
+                                        <option value="Web Development" {% if post.category == "Web Development" %}selected{% endif %}>Web Development</option>
+                                        <option value="JavaScript" {% if post.category == "JavaScript" %}selected{% endif %}>JavaScript</option>
+                                        <option value="React" {% if post.category == "React" %}selected{% endif %}>React</option>
+                                        <option value="Backend" {% if post.category == "Backend" %}selected{% endif %}>Backend</option>
+                                        <option value="Frontend" {% if post.category == "Frontend" %}selected{% endif %}>Frontend</option>
+                                        <option value="Database" {% if post.category == "Database" %}selected{% endif %}>Database</option>
+                                        <option value="DevOps" {% if post.category == "DevOps" %}selected{% endif %}>DevOps</option>
+                                        <option value="Tutorial" {% if post.category == "Tutorial" %}selected{% endif %}>Tutorial</option>
+                                        <option value="Tips & Tricks" {% if post.category == "Tips & Tricks" %}selected{% endif %}>Tips & Tricks</option>
+                                        <option value="Other" {% if post.category == "Other" %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="image" class="form-label">
+                                Featured Image
+                            </label>
+                            <div class="image-section">
+                                {% if post.image %}
+                                <div id="current-image-section">
+                                    <h6 class="mb-2">Current Image:</h6>
+                                    <img src="{{ post.image.url }}" 
+                                         alt="Current featured image" class="current-image" id="current-image">
+                                    <br>
+                                    <button type="button" class="remove-image-btn" onclick="removeCurrentImage()">
+                                        <i class="fas fa-trash"></i> Remove Current Image
+                                    </button>
+                                </div>
+                                {% else %}
+                                <div id="no-image-section" class="text-muted mb-3">
+                                    <i class="fas fa-image"></i> No current featured image
+                                </div>
+                                {% endif %}
+                                
+                                <div class="file-upload-wrapper" onclick="document.getElementById('image').click()">
+                                    <input type="file" class="form-control" id="image" name="image" 
+                                           accept="image/*" onchange="handleImageUpload(this)">
+                                    <div class="file-upload-content">
+                                        <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                                        <h6>Upload New Image</h6>
+                                        <p>PNG, JPG, GIF up to 10MB</p>
+                                        <div id="image-preview" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-align-left"></i>
+                            Content
+                        </h3>
+                        
+                        <div class="mb-3">
+                            <label for="intro" class="form-label">
+                                Introduction
+                            </label>
+                            <textarea class="form-control" id="intro" name="intro" rows="4"
+                                      placeholder="Write a compelling introduction that hooks your readers...">{{ post.intro|default:"" }}</textarea>
+                            <div class="help-text">Optional: A brief introduction to your post</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                Main Content <span class="required">*</span>
+                            </label>
+                            <textarea class="form-control rich-text-area" id="description" name="description" 
+                                      rows="12" required
+                                      placeholder="Write your main content here. Use rich text formatting to make it engaging...">{{ post.description|striptags }}</textarea>
+                            <div class="help-text">This is the main body of your post. Rich text formatting supported.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="conclusion" class="form-label">
+                                Conclusion
+                            </label>
+                            <textarea class="form-control" id="conclusion" name="conclusion" rows="4"
+                                      placeholder="Wrap up your post with a thoughtful conclusion...">{{ post.conclusion|default:"" }}</textarea>
+                            <div class="help-text">Optional: Summarize key points and provide closing thoughts</div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-plus-circle"></i>
+                            Additional Information
+                        </h3>
+                        
+                        <div class="mb-3">
+                            <label for="recommendation" class="form-label">
+                                Recommendations
+                            </label>
+                            <textarea class="form-control" id="recommendation" name="recommendation" rows="4"
+                                      placeholder="Share your recommendations, best practices, or next steps...">{{ post.recommendation|default:"" }}</textarea>
+                            <div class="help-text">Optional: Provide recommendations or suggested actions</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="important" class="form-label">
+                                Important Notes
+                            </label>
+                            <textarea class="form-control" id="important" name="important" rows="4"
+                                      placeholder="Add any important notes, warnings, or key takeaways...">{{ post.important|default:"" }}</textarea>
+                            <div class="help-text">Optional: Highlight crucial information or warnings</div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'profile' %}'">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </button>
+                        <button type="button" class="btn btn-primary" id="updatePostBtn">
+                            <i class="fas fa-check"></i> Update Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="custom-modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-question-circle modal-icon"></i>
+                <h3>Update Post</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to update this post? This will overwrite the existing content and cannot be undone.</p>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-cancel" id="cancelBtn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="button" class="modal-btn modal-btn-confirm" id="confirmBtn">
+                        <i class="fas fa-check"></i> Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="custom-modal success-modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-check-circle modal-icon "></i>
+                <h3>Post Updated Successfully!</h3>
+            </div>
+            <div class="modal-body">
+                <p>Your post has been updated successfully. You will be redirected to your profile page.</p>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-confirm" id="successOkBtn">
+                        <i class="fas fa-arrow-right"></i> Go to Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="custom-modal error-modal" id="errorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-triangle modal-icon"></i>
+                <h3>Update Failed</h3>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">Something went wrong while updating your post. Please try again.</p>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-cancel" id="errorOkBtn">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentImageRemoved = false;
+
+        // Modal functions
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        function hideAllModals() {
+            document.querySelectorAll('.custom-modal').forEach(modal => {
+                modal.classList.remove('show');
+            });
+            document.body.style.overflow = 'auto';
+        }
+
+        // Handle image upload preview
+        function handleImageUpload(input) {
+            const preview = document.getElementById('image-preview');
+            preview.innerHTML = '';
+            
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <div class="preview-section">
+                            <img src="${e.target.result}" alt="New Preview" style="max-width: 200px; max-height: 150px; border-radius: 8px;">
+                            <p class="mt-2 mb-0"><strong>New Image:</strong> ${file.name}</p>
+                        </div>
+                    `;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove current image
+        function removeCurrentImage() {
+            document.getElementById('current-image-section').style.display = 'none';
+            currentImageRemoved = true;
+            
+            // Add a hidden input to indicate image removal
+            if (!document.getElementById('remove-image-input')) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'remove_image';
+                hiddenInput.value = 'true';
+                hiddenInput.id = 'remove-image-input';
+                document.getElementById('editPostForm').appendChild(hiddenInput);
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            
+            if (!title) {
+                showError('Please enter a title for your post.');
+                document.getElementById('title').focus();
+                return false;
+            }
+            
+            if (!description) {
+                showError('Please enter the main content for your post.');
+                document.getElementById('description').focus();
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Show error message
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            showModal('errorModal');
+        }
+
+        // Submit form via AJAX
+        function submitForm() {
+            if (!validateForm()) {
+                return;
+            }
+
+            const form = document.getElementById('editPostForm');
+            const formData = new FormData(form);
+            const confirmBtn = document.getElementById('confirmBtn');
+            
+            // Show loading state
+            confirmBtn.classList.add('loading');
+            confirmBtn.textContent = 'Updating...';
+            confirmBtn.disabled = true;
+
+            // Simulate AJAX request (replace with actual endpoint)
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Network response was not ok');
+                }
+            })
+            .then(data => {
+                hideAllModals();
+                if (data.success) {
+                    showModal('successModal');
+                    formChanged = false; // Reset form change flag
+
+                    setTimeout(() => {
+                        window.history.back();
+                    },5000);
+                } else {
+                    showError(data.message || 'Failed to update post. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                hideAllModals();
+                showError('An error occurred while updating the post. Please try again.');
+            })
+            .finally(() => {
+                // Reset button state
+                confirmBtn.classList.remove('loading');
+                confirmBtn.textContent = 'Update';
+                confirmBtn.disabled = false;
+            });
+        }
+
+        // Event listeners
+        document.getElementById('updatePostBtn').addEventListener('click', function() {
+            showModal('confirmModal');
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            hideModal('confirmModal');
+        });
+
+        document.getElementById('confirmBtn').addEventListener('click', function() {
+            submitForm();
+        });
+
+        document.getElementById('successOkBtn').addEventListener('click', function() {
+            window.location.href = "{% url 'profile' %}";
+        });
+
+        document.getElementById('errorOkBtn').addEventListener('click', function() {
+            hideModal('errorModal');
+        });
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.custom-modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    hideAllModals();
+                }
+            });
+        });
+
+        // Auto-resize textareas
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        // Add auto-resize to all textareas
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                autoResize(this);
+            });
+            
+            autoResize(textarea);
+        });
+
+        // Add fade-in animation to sections
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.form-section');
+            sections.forEach((section, index) => {
+                setTimeout(() => {
+                    section.classList.add('fade-in');
+                }, index * 150);
+            });
+
+            document.querySelectorAll('textarea').forEach(autoResize);
+        });
+
+        // Warn user about unsaved changes
+        let formChanged = false;
+        
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            element.addEventListener('change', function() {
+                formChanged = true;
+            });
+        });
+
+        window.addEventListener('beforeunload', function(e) {
+            if (formChanged) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // ESC key closes modals
+            if (e.key === 'Escape') {
+                hideAllModals();
+            }
+            
+            // Ctrl+S saves the form
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                showModal('confirmModal');
+            }
+        });
+
+        // Character counter for title
+        const titleInput = document.getElementById('title');
+        const titleContainer = titleInput.parentElement;
+        
+        function updateCharacterCount() {
+            let counter = titleContainer.querySelector('.char-counter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.className = 'char-counter help-text';
+                titleContainer.appendChild(counter);
+            }
+            
+            const currentLength = titleInput.value.length;
+            const maxLength = 250;
+            counter.textContent = `${currentLength}/${maxLength} characters`;
+            
+            if (currentLength > maxLength * 0.9) {
+                counter.style.color = '#e74c3c';
+            } else if (currentLength > maxLength * 0.8) {
+                counter.style.color = '#f39c12';
+            } else {
+                counter.style.color = '#666';
+            }
+        }
+
+        titleInput.addEventListener('input', updateCharacterCount);
+        updateCharacterCount();
+
+        // Initialize tooltips if Bootstrap is available
+        if (typeof bootstrap !== 'undefined') {
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+    </script>
+</body>
+</html>
