@@ -53,7 +53,14 @@ class Posts(models.Model):
 
     @property
     def short_description(self):
-        return self.intro[:200] + "..."
+        if self.intro:
+            return self.intro[:200] + "..."
+        elif self.description:
+        # Use Django's strip_tags to remove HTML
+            clean_content = strip_tags(self.description)
+            return clean_content[:200] + "..."
+        else:
+            return "No content available"
     
     @property
     def reading_time(self):

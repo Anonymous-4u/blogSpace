@@ -345,7 +345,7 @@ def edit_profile(request):
         profile.save()
         
         messages.success(request, 'Profile updated successfully!')
-        return redirect('edit_profile')
+        return redirect('profile')
     
     return render(request, 'edit_profile.html')
 
